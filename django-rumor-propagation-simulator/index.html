@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Trend Intelligence & Misinformation Analyzer</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f0f1a 100%);
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.7);
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-darker {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Glow Effects */
+        .glow-indigo {
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+        .glow-red {
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+        .glow-green {
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
+        }
+        .glow-yellow {
+            box-shadow: 0 0 30px rgba(234, 179, 8, 0.3);
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .animate-slide-up {
+            animation: slide-up 0.5s ease-out forwards;
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.3s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .gradient-animate {
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Trend Card Hover */
+        .trend-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .trend-card:hover {
+            transform: translateX(8px);
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        .trend-card.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+
+        /* Typing Effect */
+        .typing-effect {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid rgba(99, 102, 241, 0.8);
+            animation: typing 2s steps(40) forwards, blink 0.75s step-end infinite;
+        }
+
+        /* Scan Line Effect */
+        .scan-overlay::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+            animation: scan-line 3s linear infinite;
+        }
+
+        /* Stats Counter */
+        .stat-value {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Badge Styles */
+        .badge-verified {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+        .badge-misleading {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.2) 0%, rgba(234, 179, 8, 0.1) 100%);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            color: #eab308;
+        }
+        .badge-false {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+            background-size: 200% 100%;
+            animation: gradient-shift 1.5s ease infinite;
+        }
+
+        /* Terminal Style */
+        .terminal-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* Neon Text */
+        .neon-text {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+        }
+
+        /* Footer Gradient */
+        .footer-gradient {
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen overflow-hidden">
+
+    <!-- Background Effects -->
+    <div class="fixed inset-0 grid-bg pointer-events-none"></div>
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="fixed bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="glass-darker border-b border-white/5 px-6 py-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <!-- Logo -->
+                <div class="relative">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center glow-indigo">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-slate-900 animate-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
+                        X Trend Intelligence
+                    </h1>
+                    <p class="text-xs text-gray-500 font-medium tracking-wide">MISINFORMATION ANALYSIS SYSTEM v2.0</p>
+                </div>
+            </div>
+
+            <!-- Status Indicators -->
+            <div class="flex items-center gap-6">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg glass">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs font-medium text-gray-400">SYSTEM ONLINE</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg glass">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-xs font-mono text-gray-400" id="current-time">00:00:00</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- Sidebar - Trending Topics -->
+            <aside class="w-80 glass-darker border-r border-white/5 flex flex-col shrink-0">
+                <!-- Sidebar Header -->
+                <div class="p-4 border-b border-white/5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-semibold text-gray-300 uppercase tracking-wider flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                            Trending Now
+                        </h2>
+                        <span class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded">LIVE</span>
+                    </div>
+                    <p class="text-xs text-gray-500">Select a topic to analyze claims and verify information</p>
+                </div>
+
+                <!-- Trends List -->
+                <div class="flex-1 overflow-y-auto p-3 space-y-2 hide-scrollbar" id="trends-list">
+                    <!-- Trends injected via JS -->
+                </div>
+
+                <!-- Sidebar Footer Stats -->
+                <div class="p-4 border-t border-white/5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="glass rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold stat-value" id="total-analyzed">0</div>
+                            <div class="text-xs text-gray-500">Analyzed</div>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold stat-value" id="false-detected">0</div>
+                            <div class="text-xs text-gray-500">Flagged</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Analysis Panel -->
+            <main class="flex-1 flex flex-col overflow-hidden relative">
+                
+                <!-- Empty State -->
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center p-8">
+                    <div class="animate-float mb-8">
+                        <div class="w-32 h-32 rounded-full glass flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-indigo-500/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-300 mb-2">Select a Trend to Analyze</h3>
+                    <p class="text-gray-500 text-center max-w-md">Choose a trending topic from the sidebar to begin claim extraction and verification analysis.</p>
+                    
+                    <!-- Quick Stats -->
+                    <div class="flex gap-6 mt-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-indigo-400">5</div>
+                            <div class="text-xs text-gray-500">Active Trends</div>
+                        </div>
+                        <div class="w-px bg-white/10"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-400">92%</div>
+                            <div class="text-xs text-gray-500">Accuracy Rate</div>
+                        </div>
+                        <div class="w-px bg-white/10"></div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-400">2.1M</div>
+                            <div class="text-xs text-gray-500">Posts Scanned</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Content -->
+                <div id="analysis-content" class="hidden flex-1 flex flex-col overflow-hidden">
+                    
+                    <!-- Analysis Header -->
+                    <div class="p-6 border-b border-white/5 shrink-0">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="text-xs font-mono text-gray-500 uppercase tracking-wider">Analysis Target</span>
+                                    <span class="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></span>
+                                </div>
+                                <h2 class="text-3xl font-bold text-white mb-1" id="topic-title">#TopicName</h2>
+                                <div class="flex items-center gap-4 text-sm text-gray-400">
+                                    <span class="flex items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                                        </svg>
+                                        <span id="topic-volume">0 posts</span>
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span id="topic-time">Just now</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Verdict Badge -->
+                            <div id="verdict-badge" class="hidden">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Content -->
+                    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                        
+                        <!-- Scanning UI -->
+                        <div id="scanning-ui" class="hidden glass rounded-2xl p-6 relative overflow-hidden scan-overlay">
+                            <div class="relative z-10">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-400 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-white">Analyzing Trend Data</h3>
+                                        <p class="text-sm text-gray-400" id="scan-status">Initializing...</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mb-4">
+                                    <div class="flex justify-between text-xs font-mono text-gray-400 mb-2">
+                                        <span>Progress</span>
+                                        <span id="scan-percent">0%</span>
+                                    </div>
+                                    <div class="h-2 bg-black/50 rounded-full overflow-hidden">
+                                        <div id="scan-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Scan Steps -->
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div class="scan-step text-center p-2 rounded-lg" data-step="1">
+                                        <div class="w-8 h-8 mx-auto mb-1 rounded-full bg-gray-800 flex items-center justify-center">
+                                            <span class="text-xs font-bold text-gray-500">1</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Ingest</span>
+                                    </div>
+                                    <div class="scan-step text-center p-2 rounded-lg" data-step="2">
+                                        <div class="w-8 h-8 mx-auto mb-1 rounded-full bg-gray-800 flex items-center justify-center">
+                                            <span class="text-xs font-bold text-gray-500">2</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Extract</span>
+                                    </div>
+                                    <div class="scan-step text-center p-2 rounded-lg" data-step="3">
+                                        <div class="w-8 h-8 mx-auto mb-1 rounded-full bg-gray-800 flex items-center justify-center">
+                                            <span class="text-xs font-bold text-gray-500">3</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Verify</span>
+                                    </div>
+                                    <div class="scan-step text-center p-2 rounded-lg" data-step="4">
+                                        <div class="w-8 h-8 mx-auto mb-1 rounded-full bg-gray-800 flex items-center justify-center">
+                                            <span class="text-xs font-bold text-gray-500">4</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="results-section" class="hidden space-y-6">
+                            
+                            <!-- Top Row: Confidence Gauge + Trend Chart -->
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                
+                                <!-- Confidence Gauge -->
+                                <div class="glass rounded-2xl p-6">
+                                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                                        </svg>
+                                        Truth Confidence
+                                    </h3>
+                                    <div class="flex items-center justify-center">
+                                        <div class="relative">
+                                            <svg class="progress-ring w-40 h-40" viewBox="0 0 120 120">
+                                                <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                                                <circle id="confidence-ring" cx="60" cy="60" r="54" fill="none" stroke="url(#gradient)" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                                                <defs>
+                                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                        <stop offset="0%" stop-color="#6366f1"/>
+                                                        <stop offset="100%" stop-color="#a855f7"/>
+                                                    </linearGradient>
+                                                </defs>
+                                            </svg>
+                                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                                <span id="confidence-value" class="text-4xl font-bold text-white">0</span>
+                                                <span class="text-xs text-gray-400">SCORE</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 text-center">
+                                        <span id="confidence-label" class="text-sm font-medium text-gray-400">Calculating...</span>
+                                    </div>
+                                </div>
+
+                                <!-- Trend Popularity Chart -->
+                                <div class="lg:col-span-2 glass rounded-2xl p-6">
+                                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                        </svg>
+                                        Trend Trajectory (24h)
+                                    </h3>
+                                    <div class="chart-container h-48">
+                                        <canvas id="trend-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Claims Section -->
+                            <div class="glass rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.1s;">
+                                <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                                    </svg>
+                                    Extracted Claims
+                                </h3>
+                                <div id="claims-list" class="space-y-3">
+                                    <!-- Claims injected via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Verification Sources -->
+                            <div class="glass rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.2s;">
+                                <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    Source Verification
+                                </h3>
+                                <div id="sources-list" class="space-y-2">
+                                    <!-- Sources injected via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Verification Breakdown Chart -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div class="glass rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.3s;">
+                                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                                        </svg>
+                                        Claim Verification Breakdown
+                                    </h3>
+                                    <div class="chart-container h-48">
+                                        <canvas id="verification-chart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- AI Reasoning -->
+                                <div class="glass rounded-2xl p-6 animate-slide-up" style="animation-delay: 0.4s;">
+                                    <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                        </svg>
+                                        AI Analysis Summary
+                                    </h3>
+                                    <div class="glass-darker rounded-xl p-4 h-48 overflow-y-auto">
+                                        <p id="reasoning-text" class="text-sm text-gray-300 leading-relaxed">
+                                            <!-- Reasoning injected via JS -->
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="glass-darker border-t border-white/5 px-6 py-3 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-4">
+                <span class="text-xs text-gray-500">Option B: Safe Simulation + Real Verification Sources</span>
+                <span class="text-gray-700">|</span>
+                <span class="text-xs text-gray-500">No API Keys Required</span>
+            </div>
+            <div class="footer-gradient px-4 py-1 rounded-full">
+                <span class="text-sm font-semibold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Made by Agresh Agrawal</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * ============================================
+         * X TREND INTELLIGENCE SYSTEM
+         * Misinformation Analysis Engine
+         * ============================================
+         */
+
+        // ========== MOCK DATA ENGINE ==========
+        const TRENDS_DATABASE = [
+            {
+                id: "t1",
+                name: "#SolarFlareAlert",
+                displayName: "Solar Flare Alert",
+                volume: "2.4M",
+                volumeNum: 2400000,
+                time: "4h ago",
+                category: "Science",
+                engagement: { likes: 890000, reposts: 234000, replies: 156000 },
+                trendData: [12, 45, 78, 120, 340, 580, 890, 1200, 1800, 2100, 2300, 2400],
+                claims: [
+                    { text: "NASA confirms massive solar flare will disable all electronics tomorrow", verified: false },
+                    { text: "Internet infrastructure will be down for weeks", verified: false },
+                    { text: "Solar activity has increased this month", verified: true },
+                    { text: "Government preparing emergency bunkers", verified: false }
+                ],
+                sources: [
+                    { name: "NASA Official", type: "Government", status: "No Warning Issued", icon: "🛰️", trusted: true },
+                    { name: "NOAA Space Weather", type: "Agency", status: "Minor G1 Storm Only", icon: "🌐", trusted: true },
+                    { name: "Snopes", type: "Fact-Check", status: "Debunked Similar Claims", icon: "✓", trusted: true },
+                    { name: "Anonymous Blog", type: "Unverified", status: "Primary Source of Rumor", icon: "⚠️", trusted: false }
+                ],
+                verdict: {
+                    label: "LIKELY FALSE",
+                    type: "false",
+                    confidence: 12,
+                    reasoning: "This claim appears to be recycled misinformation. NASA's official channels show no emergency warnings. NOAA's Space Weather Prediction Center reports only minor G1 geomagnetic activity, which poses no threat to infrastructure. The 'leaked documents' trace back to satirical content from 2019. While solar activity has marginally increased (verified), the catastrophic predictions have no scientific basis."
+                }
+            },
+            {
+                id: "t2",
+                name: "Senator Williams",
+                displayName: "Senator Williams Video",
+                volume: "892K",
+                volumeNum: 892000,
+                time: "2h ago",
+                category: "Politics",
+                engagement: { likes: 234000, reposts: 89000, replies: 67000 },
+                trendData: [5, 12, 34, 89, 156, 290, 450, 620, 750, 830, 870, 892],
+                claims: [
+                    { text: "Video shows Senator accepting cash payment", verified: false },
+                    { text: "Incident occurred at private fundraiser", verified: true },
+                    { text: "Media is covering up the scandal", verified: false },
+                    { text: "Video is from a recent event", verified: false }
+                ],
+                sources: [
+                    { name: "AP News", type: "Wire Service", status: "Video From 2019 Charity Event", icon: "📰", trusted: true },
+                    { name: "PolitiFact", type: "Fact-Check", status: "Rated Mostly False", icon: "✓", trusted: true },
+                    { name: "Original Videographer", type: "Primary", status: "Confirmed Donation Context", icon: "🎥", trusted: true },
+                    { name: "Twitter Accounts", type: "Social", status: "Spreading Without Context", icon: "⚠️", trusted: false }
+                ],
+                verdict: {
+                    label: "MISLEADING",
+                    type: "misleading",
+                    confidence: 35,
+                    reasoning: "The video is authentic but presented with false context. Investigation reveals it's from a 2019 charity gala where the Senator received a ceremonial donation check for a children's hospital. The 'cash' was actually an oversized ceremonial check. Original event photographers have confirmed the context. The claim of media cover-up is unfounded as the event was publicly covered at the time."
+                }
+            },
+            {
+                id: "t3",
+                name: "#TechLayoffs2024",
+                displayName: "Tech Layoffs 2024",
+                volume: "1.1M",
+                volumeNum: 1100000,
+                time: "6h ago",
+                category: "Business",
+                engagement: { likes: 456000, reposts: 123000, replies: 234000 },
+                trendData: [100, 180, 290, 420, 560, 680, 780, 890, 950, 1020, 1080, 1100],
+                claims: [
+                    { text: "Major tech company announces 10,000 layoffs", verified: true },
+                    { text: "Layoffs across multiple departments confirmed", verified: true },
+                    { text: "Company stock dropped 15% on news", verified: true },
+                    { text: "CEO received bonus before announcement", verified: false }
+                ],
+                sources: [
+                    { name: "Reuters", type: "Wire Service", status: "Confirmed Layoffs", icon: "📰", trusted: true },
+                    { name: "SEC Filings", type: "Government", status: "Official Filing Found", icon: "📋", trusted: true },
+                    { name: "Bloomberg", type: "Financial", status: "Stock Movement Verified", icon: "📈", trusted: true },
+                    { name: "Company PR", type: "Official", status: "Statement Released", icon: "🏢", trusted: true }
+                ],
+                verdict: {
+                    label: "VERIFIED",
+                    type: "verified",
+                    confidence: 94,
+                    reasoning: "Multiple credible sources confirm the core claims. SEC filings show the layoff announcement, Reuters and Bloomberg independently verified the 10,000 figure. Stock movement of approximately 14.8% is confirmed by market data. The CEO bonus claim requires further verification - public filings show standard compensation but timing details are unclear."
+                }
+            },
+            {
+                id: "t4",
+                name: "#ParisEmergency",
+                displayName: "Paris Emergency",
+                volume: "3.8M",
+                volumeNum: 3800000,
+                time: "1h ago",
+                category: "Breaking",
+                engagement: { likes: 1200000, reposts: 890000, replies: 450000 },
+                trendData: [50, 200, 580, 1200, 1900, 2400, 2900, 3200, 3500, 3650, 3750, 3800],
+                claims: [
+                    { text: "Eiffel Tower on fire, major structural damage", verified: false },
+                    { text: "Thousands evacuated from area", verified: false },
+                    { text: "Images show tower engulfed in flames", verified: false },
+                    { text: "French authorities declare state of emergency", verified: false }
+                ],
+                sources: [
+                    { name: "Paris Live Webcam", type: "Real-time", status: "Tower Normal - No Fire", icon: "📹", trusted: true },
+                    { name: "AFP France", type: "Wire Service", status: "No Reports of Incident", icon: "📰", trusted: true },
+                    { name: "AI Detection Tool", type: "Analysis", status: "Images 98% AI-Generated", icon: "🤖", trusted: true },
+                    { name: "French Gov Official", type: "Government", status: "Denied All Claims", icon: "🇫🇷", trusted: true }
+                ],
+                verdict: {
+                    label: "FABRICATED",
+                    type: "false",
+                    confidence: 2,
+                    reasoning: "This is confirmed fabricated content. Live webcams of Paris show the Eiffel Tower in normal condition. AI image analysis detected the viral photos are artificially generated (98% confidence), with telltale artifacts in structural elements. French authorities and AFP have issued statements confirming no emergency. This appears to be a coordinated disinformation campaign."
+                }
+            },
+            {
+                id: "t5",
+                name: "#FedRateDecision",
+                displayName: "Fed Rate Decision",
+                volume: "654K",
+                volumeNum: 654000,
+                time: "3h ago",
+                category: "Finance",
+                engagement: { likes: 189000, reposts: 67000, replies: 45000 },
+                trendData: [20, 45, 90, 180, 290, 380, 450, 520, 580, 620, 640, 654],
+                claims: [
+                    { text: "Federal Reserve cuts interest rates by 0.25%", verified: true },
+                    { text: "Decision was unanimous among board members", verified: true },
+                    { text: "Markets responded positively to announcement", verified: true },
+                    { text: "More cuts expected in coming months", verified: true }
+                ],
+                sources: [
+                    { name: "Federal Reserve", type: "Official", status: "Press Release Confirmed", icon: "🏛️", trusted: true },
+                    { name: "CNBC", type: "Financial News", status: "Live Coverage Verified", icon: "📺", trusted: true },
+                    { name: "Bloomberg Terminal", type: "Financial Data", status: "Market Data Matches", icon: "📊", trusted: true },
+                    { name: "WSJ", type: "News", status: "Analysis Confirms", icon: "📰", trusted: true }
+                ],
+                verdict: {
+                    label: "VERIFIED",
+                    type: "verified",
+                    confidence: 98,
+                    reasoning: "All claims verified through official channels. The Federal Reserve's official press release confirms the 0.25% rate cut. FOMC meeting minutes show unanimous decision. Market data from multiple terminals confirms positive response. Forward guidance in the Fed statement supports expectations of additional cuts, though timing remains data-dependent."
+                }
+            }
+        ];
+
+        // ========== APP STATE ==========
+        let currentTrend = null;
+        let charts = {};
+        let analyzedCount = 0;
+        let flaggedCount = 0;
+
+        // ========== CHART CONFIGURATIONS ==========
+        Chart.defaults.color = 'rgba(255,255,255,0.5)';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+        // ========== UTILITY FUNCTIONS ==========
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function getVerdictBadgeHTML(verdict) {
+            const styles = {
+                verified: 'badge-verified glow-green',
+                misleading: 'badge-misleading glow-yellow',
+                false: 'badge-false glow-red'
+            };
+            const icons = {
+                verified: '✓',
+                misleading: '⚠',
+                false: '✗'
+            };
+            return `
+                <div class="flex flex-col items-end gap-2 animate-slide-up">
+                    <div class="${styles[verdict.type]} px-4 py-2 rounded-xl flex items-center gap-2">
+                        <span class="text-2xl">${icons[verdict.type]}</span>
+                        <div>
+                            <div class="text-sm font-bold">${verdict.label}</div>
+                            <div class="text-xs opacity-75">${verdict.confidence}% Confidence</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== RENDER FUNCTIONS ==========
+        function renderTrendsList() {
+            const container = document.getElementById('trends-list');
+            container.innerHTML = '';
+
+            TRENDS_DATABASE.forEach((trend, index) => {
+                const categoryColors = {
+                    Science: 'text-cyan-400',
+                    Politics: 'text-red-400',
+                    Business: 'text-green-400',
+                    Breaking: 'text-orange-400',
+                    Finance: 'text-yellow-400'
+                };
+
+                const item = document.createElement('div');
+                item.className = 'trend-card glass rounded-xl p-4 cursor-pointer border border-transparent';
+                item.dataset.id = trend.id;
+                item.style.animationDelay = `${index * 0.1}s`;
+                
+                item.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-xs font-medium ${categoryColors[trend.category] || 'text-gray-400'}">${trend.category}</span>
+                                <span class="text-xs text-gray-600">•</span>
+                                <span class="text-xs text-gray-500">${trend.time}</span>
+                            </div>
+                            <h4 class="font-semibold text-white text-sm">${trend.name}</h4>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-gray-500">
+                        <span class="font-mono">${trend.volume} posts</span>
+                        <span class="flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
+                            </svg>
+                            ${formatNumber(trend.engagement.likes)}
+                        </span>
+                    </div>
+                `;
+
+                item.onclick = () => selectTrend(trend.id);
+                container.appendChild(item);
+            });
+        }
+
+        function renderClaims(claims) {
+            const container = document.getElementById('claims-list');
+            container.innerHTML = '';
+
+            claims.forEach((claim, index) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-start gap-3 p-4 rounded-xl glass-darker animate-slide-up';
+                item.style.animationDelay = `${index * 0.1}s`;
+
+                const statusIcon = claim.verified 
+                    ? '<div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center shrink-0"><svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg></div>'
+                    : '<div class="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0"><svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg></div>';
+
+                item.innerHTML = `
+                    ${statusIcon}
+                    <div class="flex-1">
+                        <p class="text-sm text-gray-300">"${claim.text}"</p>
+                        <span class="text-xs ${claim.verified ? 'text-green-400' : 'text-red-400'} mt-1 inline-block">
+                            ${claim.verified ? '✓ Verified' : '✗ Unverified / False'}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderSources(sources) {
+            const container = document.getElementById('sources-list');
+            container.innerHTML = '';
+
+            sources.forEach((source, index) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center gap-4 p-3 rounded-xl glass-darker animate-slide-up';
+                item.style.animationDelay = `${index * 0.05}s`;
+
+                item.innerHTML = `
+                    <div class="w-10 h-10 rounded-lg ${source.trusted ? 'bg-indigo-500/20' : 'bg-yellow-500/20'} flex items-center justify-center text-lg">
+                        ${source.icon}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-medium text-white">${source.name}</span>
+                            <span class="text-xs px-2 py-0.5 rounded ${source.trusted ? 'bg-indigo-500/20 text-indigo-300' : 'bg-yellow-500/20 text-yellow-300'}">${source.type}</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5">${source.status}</p>
+                    </div>
+                    <div class="w-8 h-8 rounded-full ${source.trusted ? 'bg-green-500/20' : 'bg-yellow-500/20'} flex items-center justify-center">
+                        ${source.trusted 
+                            ? '<svg class="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>'
+                            : '<svg class="w-4 h-4 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>'
+                        }
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // ========== CHART FUNCTIONS ==========
+        function initTrendChart(data) {
+            const ctx = document.getElementById('trend-chart').getContext('2d');
+            
+            if (charts.trend) charts.trend.destroy();
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(99, 102, 241, 0.3)');
+            gradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+
+            charts.trend = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['12h', '11h', '10h', '9h', '8h', '7h', '6h', '5h', '4h', '3h', '2h', '1h'],
+                    datasets: [{
+                        label: 'Post Volume (K)',
+                        data: data.map(d => d / 1000),
+                        borderColor: '#6366f1',
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHoverBackgroundColor: '#6366f1',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { font: { size: 10 } }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function initVerificationChart(claims) {
+            const ctx = document.getElementById('verification-chart').getContext('2d');
+            
+            if (charts.verification) charts.verification.destroy();
+
+            const verified = claims.filter(c => c.verified).length;
+            const unverified = claims.filter(c => !c.verified).length;
+
+            charts.verification = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Verified', 'Unverified/False'],
+                    datasets: [{
+                        data: [verified, unverified],
+                        backgroundColor: ['rgba(34, 197, 94, 0.8)', 'rgba(239, 68, 68, 0.8)'],
+                        borderColor: ['rgba(34, 197, 94, 1)', 'rgba(239, 68, 68, 1)'],
+                        borderWidth: 2,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateConfidenceRing(confidence) {
+            const ring = document.getElementById('confidence-ring');
+            const value = document.getElementById('confidence-value');
+            const label = document.getElementById('confidence-label');
+            
+            const circumference = 339.292;
+            const offset = circumference - (confidence / 100) * circumference;
+            
+            ring.style.strokeDashoffset = offset;
+            
+            // Animate count up
+            let current = 0;
+            const increment = confidence / 50;
+            const counter = setInterval(() => {
+                current += increment;
+                if (current >= confidence) {
+                    current = confidence;
+                    clearInterval(counter);
+                }
+                value.textContent = Math.round(current);
+            }, 20);
+
+            // Set label based on confidence
+            if (confidence >= 80) {
+                label.textContent = 'High Confidence - Verified';
+                label.className = 'text-sm font-medium text-green-400';
+            } else if (confidence >= 40) {
+                label.textContent = 'Medium Confidence - Review Needed';
+                label.className = 'text-sm font-medium text-yellow-400';
+            } else {
+                label.textContent = 'Low Confidence - Likely False';
+                label.className = 'text-sm font-medium text-red-400';
+            }
+        }
+
+        // ========== SCAN ANIMATION ==========
+        async function runScanAnimation(trend) {
+            const scanningUI = document.getElementById('scanning-ui');
+            const resultsSection = document.getElementById('results-section');
+            const scanBar = document.getElementById('scan-bar');
+            const scanPercent = document.getElementById('scan-percent');
+            const scanStatus = document.getElementById('scan-status');
+
+            scanningUI.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+
+            const steps = [
+                { percent: 20, status: 'Ingesting trend data from X...', step: 1 },
+                { percent: 45, status: 'Extracting factual claims...', step: 2 },
+                { percent: 75, status: 'Cross-referencing trusted sources...', step: 3 },
+                { percent: 100, status: 'Calculating credibility score...', step: 4 }
+            ];
+
+            for (const step of steps) {
+                await new Promise(resolve => setTimeout(resolve, 600));
+                
+                scanBar.style.width = step.percent + '%';
+                scanPercent.textContent = step.percent + '%';
+                scanStatus.textContent = step.status;
+
+                // Update step indicators
+                document.querySelectorAll('.scan-step').forEach(el => {
+                    const stepNum = parseInt(el.dataset.step);
+                    if (stepNum <= step.step) {
+                        el.querySelector('div').className = 'w-8 h-8 mx-auto mb-1 rounded-full bg-indigo-500 flex items-center justify-center';
+                        el.querySelector('span:first-child').className = 'text-xs font-bold text-white';
+                        el.querySelector('span:last-child').className = 'text-xs text-indigo-300';
+                    }
+                });
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+            
+            // Show results
+            scanningUI.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            
+            // Update stats
+            analyzedCount++;
+            if (trend.verdict.type === 'false' || trend.verdict.type === 'misleading') {
+                flaggedCount++;
+            }
+            document.getElementById('total-analyzed').textContent = analyzedCount;
+            document.getElementById('false-detected').textContent = flaggedCount;
+
+            // Render all results
+            document.getElementById('verdict-badge').innerHTML = getVerdictBadgeHTML(trend.verdict);
+            document.getElementById('verdict-badge').classList.remove('hidden');
+            
+            renderClaims(trend.claims);
+            renderSources(trend.sources);
+            initTrendChart(trend.trendData);
+            initVerificationChart(trend.claims);
+            updateConfidenceRing(trend.verdict.confidence);
+            document.getElementById('reasoning-text').textContent = trend.verdict.reasoning;
+        }
+
+        // ========== MAIN INTERACTION ==========
+        function selectTrend(id) {
+            const trend = TRENDS_DATABASE.find(t => t.id === id);
+            if (!trend || currentTrend === id) return;
+            
+            currentTrend = id;
+
+            // Update sidebar selection
+            document.querySelectorAll('.trend-card').forEach(el => {
+                el.classList.toggle('active', el.dataset.id === id);
+            });
+
+            // Hide empty state, show content
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('analysis-content').classList.remove('hidden');
+
+            // Reset UI
+            document.getElementById('verdict-badge').classList.add('hidden');
+            document.getElementById('confidence-ring').style.strokeDashoffset = '339.292';
+            document.getElementById('confidence-value').textContent = '0';
+
+            // Update header
+            document.getElementById('topic-title').textContent = trend.name;
+            document.getElementById('topic-volume').textContent = trend.volume + ' posts';
+            document.getElementById('topic-time').textContent = trend.time;
+
+            // Reset scan steps
+            document.querySelectorAll('.scan-step').forEach(el => {
+                el.querySelector('div').className = 'w-8 h-8 mx-auto mb-1 rounded-full bg-gray-800 flex items-center justify-center';
+                el.querySelector('span:first-child').className = 'text-xs font-bold text-gray-500';
+                el.querySelector('span:last-child').className = 'text-xs text-gray-500';
+            });
+
+            // Run scan animation
+            runScanAnimation(trend);
+        }
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTrendsList();
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Add subtle parallax effect to background orbs
+            document.addEventListener('mousemove', (e) => {
+                const x = e.clientX / window.innerWidth;
+                const y = e.clientY / window.innerHeight;
+                
+                document.querySelectorAll('.blur-3xl').forEach((orb, i) => {
+                    const factor = (i + 1) * 20;
+                    orb.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
